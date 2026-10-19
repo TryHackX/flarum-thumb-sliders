@@ -37,16 +37,22 @@ class DiscussionThumbFields
     {
         return [
             Schema\Arr::make('thumbImages')
-                // Only serialize where firstPost is already in memory (the
-                // discussion list, via eagerLoad in extend.php) or the discussion
-                // is the single primary resource (Show / Create: at most one
-                // lazy load — Create loads firstPost only after the attributes).
+                // Only serialize on the discussion endpoints themselves: the list
+                // (firstPost eager-loaded in extend.php), Show and Create (the
+                // discussion is the single primary resource — at most one lazy
+                // load; Create loads firstPost only after the attributes).
                 // Anywhere else the discussion is merely an included resource (a
                 // user's posts, notifications, a post edit, …); computing the
                 // attribute there lazy-loaded firstPost once per discussion (N+1)
                 // for a value no discussion list reads. Omitting it also leaves
                 // whatever the frontend store already holds untouched.
-                ->visible(fn (Discussion $discussion, Context $context) => $discussion->relationLoaded('firstPost')
+                //
+                // Decided by the endpoint, not by `relationLoaded('firstPost')`:
+                // since Flarum 2.0.2 the serializer settles a field's visibility
+                // once per record and response, so it must depend on the record,
+                // the actor and the request — not on which relations the instance
+                // visited first happens to carry.
+                ->visible(fn (Discussion $discussion, Context $context) => $context->listing(DiscussionResource::class)
                     || $context->showing(DiscussionResource::class)
                     || $context->creating(DiscussionResource::class))
                 ->get(fn (Discussion $discussion, Context $context) => $this->imagesFor($discussion, $context->getActor())),

@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-10-20
+
+### Changed
+- **`thumbImages` visibility is decided by the endpoint, not by a loaded relation.** Flarum
+  2.0.2 settles each field's visibility once per record and response (flarum/framework#5238)
+  and asks extensions to make `visible()` depend on the record, the actor and the request
+  only — not on which relations the instance visited first happens to carry. The field was
+  gated on `relationLoaded('firstPost')`; it is now serialized on the discussion list, Show
+  and Create endpoints, exactly where it was used before, and stays out of included
+  discussions (a user's posts, notifications, …) as before.
+- Requires Flarum `^2.0.2`. The whole suite (10 unit + 18 integration) passes on 2.0.2.
+
 ## [2.1.7] - 2026-10-13
 
 > Audit release: security, performance, correctness, i18n and accessibility

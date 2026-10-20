@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-10-20
+
+### Fixed
+- **A slider switched off in the admin panel no longer extracts images.** Flarum's settings
+  form stores a switched-off toggle as an empty string; the forum payload read it as off
+  (no slider shown), but the API's check only knew `'0'` / `'false'`, so `thumbImages` was
+  still extracted — and, for image-less rich posts, rendered — on every list row for
+  nothing.
+- **Emptied number fields fall back to the defaults.** A cleared field is stored as `''`,
+  which became 0: a cleared *Max image dimension* excluded every image with known
+  dimensions and a cleared *Maximum images* showed only one. Empty / non-numeric values —
+  and 0 for the two maximums — now use the defaults (10 images, 5000 px); a minimum of 0
+  still means "no minimum".
+- Two new integration tests (the suite is 10 unit + 20 integration, PHP 8.4 / 8.5, SQLite
+  and MariaDB).
+
 ## [2.2.0] - 2026-10-20
 
 ### Changed

@@ -67,11 +67,13 @@ class DiscussionThumbFields
         try {
             // Honour the extension's own on/off switch: when disabled the frontend
             // renders no slider, so the extraction below would be pure waste (CPU
-            // on every row + empty arrays in the payload). Mirror the frontend's
-            // truthiness check — Flarum persists the toggle as a '1'/'0' string,
-            // while the registered default is a real bool true.
+            // on every row + empty arrays in the payload). Read it the way the forum
+            // payload does ((bool) in extend.php): Flarum's settings form stores a
+            // switched-off toggle as '' (it was missed here, so a disabled slider
+            // still extracted on every row), other writers '0' / 'false'; the
+            // registered default is a real bool true.
             $enabled = $this->settings->get('tryhackx-thumb-sliders.enabled', true);
-            if ($enabled === false || $enabled === '0' || $enabled === 0 || $enabled === 'false') {
+            if (in_array($enabled, [false, '', '0', 0, 'false'], true)) {
                 return [];
             }
 
@@ -95,9 +97,9 @@ class DiscussionThumbFields
                 return [];
             }
 
-            $maxImages = (int) $this->settings->get('tryhackx-thumb-sliders.max_images', 10);
-            $minSize = (int) $this->settings->get('tryhackx-thumb-sliders.min_img_size', 50);
-            $maxSize = (int) $this->settings->get('tryhackx-thumb-sliders.max_img_size', 5000);
+            $maxImages = $this->numberSetting('max_images', 10);
+            $minSize = $this->numberSetting('min_img_size', 50, true);
+            $maxSize = $this->numberSetting('max_img_size', 5000);
 
             // Fast path: pull <IMG>/<UPL> straight out of the s9e XML (no render).
             $images = ImageExtractor::extractFromXml($rawXml, $maxImages, $minSize, $maxSize);
@@ -137,6 +139,24 @@ class DiscussionThumbFields
 
             return [];
         }
+    }
+
+    /**
+     * A numeric setting. An emptied admin field is stored as '' — it used to be
+     * cast to 0, so a cleared "Max image dimension" excluded every image with
+     * known dimensions and a cleared "Maximum images" showed just one. Empty,
+     * non-numeric or a maximum of 0 (meaningless for a count or an upper bound)
+     * fall back to the default; a minimum of 0 is a real choice ("no minimum").
+     */
+    protected function numberSetting(string $key, int $default, bool $zeroAllowed = false): int
+    {
+        $raw = $this->settings->get('tryhackx-thumb-sliders.' . $key);
+        if (! is_numeric($raw)) {
+            return $default;
+        }
+        $value = max(0, (int) $raw);
+
+        return $value === 0 && ! $zeroAllowed ? $default : $value;
     }
 
     /**

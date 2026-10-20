@@ -101,6 +101,41 @@ class ThumbImagesTest extends TestCase
     }
 
     #[Test]
+    public function a_switch_saved_off_by_the_settings_form_counts_as_disabled(): void
+    {
+        // Flarum's settings form stores a switched-off boolean as an empty string.
+        $this->setting('tryhackx-thumb-sliders.enabled', '');
+
+        $this->assertSame([], $this->listDiscussions()['1']['thumbImages']);
+    }
+
+    #[Test]
+    public function emptied_number_fields_fall_back_to_the_defaults(): void
+    {
+        // A cleared field is stored as ''. It used to become 0: "max dimension 0"
+        // dropped every image with known dimensions, "max images 0" kept one.
+        $this->setting('tryhackx-thumb-sliders.max_img_size', '');
+        $this->setting('tryhackx-thumb-sliders.max_images', '');
+        $this->setting('tryhackx-thumb-sliders.min_img_size', '');
+
+        $sized = '<r><IMG src="https://example.com/a.jpg" width="400" height="300"><s>[img]</s>x<e>[/img]</e></IMG>'
+            . '<IMG src="https://example.com/b.jpg"><s>[img]</s>x<e>[/img]</e></IMG></r>';
+        $this->prepareDatabase([
+            Discussion::class => [
+                ['id' => 6, 'title' => 'Two images', 'user_id' => 2, 'first_post_id' => 6, 'comment_count' => 1, 'created_at' => Carbon::now()],
+            ],
+            Post::class => [
+                ['id' => 6, 'discussion_id' => 6, 'number' => 1, 'user_id' => 2, 'type' => 'comment', 'content' => $sized],
+            ],
+        ]);
+
+        $rows = $this->listDiscussions();
+
+        $this->assertSame(['https://example.com/a.jpg', 'https://example.com/b.jpg'], $rows['6']['thumbImages']);
+        $this->assertSame([], $rows['4']['thumbImages'], 'the 20 px image is still below the default minimum');
+    }
+
+    #[Test]
     public function images_of_a_hidden_opening_post_are_not_listed_to_users_who_cannot_see_it(): void
     {
         $this->assertSame([], $this->listDiscussions()['3']['thumbImages'] ?? []);

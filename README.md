@@ -33,7 +33,7 @@ source before you send.
 
 **In the list**
 - Finds images added with BBCode, Markdown and [FoF Upload](https://github.com/FriendsOfFlarum/upload), in the order of the post. Images inside spoilers and content hidden from guests, emoji, avatars, icons and SVG files are left out.
-- Images change all the time, only under the mouse, or never, separately for computers and phones. People who ask their system for less motion, or save data, always see a still image.
+- Images change all the time, all the time except under the mouse, only under the mouse, or never, separately for computers and phones. People who ask their system for less motion, or save data, always see a still image.
 - The width on a computer and on a phone, and the shape: 2:3, 1:1 or 16:9.
 - A topic without an image can show nothing, a tile in the colour and with the icon of its tag, a built-in picture or your own image, also a different one for every tag.
 - Thumbnails can be limited to chosen tags, or blurred in them until the mouse is over the topic.

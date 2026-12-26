@@ -9,3 +9,12 @@ tryhackx-avatars:
     mode_with_image: "Schowaj, gdy temat ma obraz"
     mode_always: "Schowaj, gdy jest jakakolwiek miniatura"
     mode_hide: "Nigdy nie pokazuj"
+
+tryhackx-pills:
+  admin:
+    choose: "Wybierz z listy ({count})"
+    close: "Zwiń listę"
+    search: "Szukaj…"
+    chosen: "Wybrane: {count}"
+    all: "Wybierz wszystkie"
+    none: "Wyczyść"

@@ -48,6 +48,7 @@ tryhackx-thumb-sliders:
       motion_mobile_label: "Trên điện thoại"
       motion_mobile_help: "\"Không bao giờ\" chỉ tải một ảnh cho mỗi chủ đề."
       motion_always: "Luôn chuyển ảnh"
+      motion_pause: "Luôn thay đổi, dừng khi trỏ chuột"
       motion_hover: "Chuyển khi rê chuột"
       motion_never: "Không bao giờ chuyển"
       poster_view_label: "Áp phích thay cho danh sách"

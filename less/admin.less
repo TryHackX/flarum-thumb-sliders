@@ -1,41 +1,5 @@
-.ThumbSliders-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.ThumbSliders-tag {
-  padding: 4px 10px;
-  border: 1px solid var(--tag-color);
-  border-radius: var(--border-radius);
-  background: none;
-  color: var(--text-color);
-  cursor: pointer;
-
-  &.is-chosen {
-    background: var(--tag-color);
-    color: #fff;
-    text-shadow: 0 0 2px rgba(0, 0, 0, 0.6);
-  }
-
-  &.is-marked::after {
-    content: '';
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    margin-inline-start: 6px;
-    border-radius: 50%;
-    background: currentColor;
-    vertical-align: middle;
-  }
-
-  &:hover,
-  &:focus-visible {
-    outline: 2px solid var(--tag-color);
-    outline-offset: 1px;
-  }
-}
+@import 'pills.less';
+@import 'tabs.less';
 
 .ThumbSliders-fallback {
   align-items: stretch;
@@ -160,7 +124,7 @@
 .tryhackx-thumb-sliders-Page .AdminPage-settingsForm--sectioned {
   max-width: none;
 
-  .SettingsSection:has(.ThumbSliders-fallback, .ThumbSliders-tags) {
+  .SettingsSection:has(.ThumbSliders-fallback) {
     --settings-section-body-max-width: 1500px;
   }
 

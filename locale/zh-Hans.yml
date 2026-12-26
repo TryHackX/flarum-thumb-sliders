@@ -48,6 +48,7 @@ tryhackx-thumb-sliders:
       motion_mobile_label: "在手机上"
       motion_mobile_help: "“从不”每个主题只加载一张图片。"
       motion_always: "一直切换"
+      motion_pause: "一直切换，鼠标悬停时停止"
       motion_hover: "鼠标悬停时切换"
       motion_never: "从不切换"
       poster_view_label: "用海报代替列表"

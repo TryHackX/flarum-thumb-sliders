@@ -48,6 +48,7 @@ tryhackx-thumb-sliders:
       motion_mobile_label: "Na telefonie"
       motion_mobile_help: "„Nigdy” pobiera tylko jeden obraz na temat."
       motion_always: "Zmieniaj cały czas"
+      motion_pause: "Zmieniaj cały czas, zatrzymuj pod myszą"
       motion_hover: "Zmieniaj pod myszą"
       motion_never: "Nigdy nie zmieniaj"
       poster_view_label: "Plakaty zamiast listy"

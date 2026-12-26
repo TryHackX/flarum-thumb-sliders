@@ -48,6 +48,7 @@ tryhackx-thumb-sliders:
       motion_mobile_label: "На телефоне"
       motion_mobile_help: "«Никогда» загружает только одно изображение на тему."
       motion_always: "Менять всё время"
+      motion_pause: "Менять постоянно, под мышью останавливать"
       motion_hover: "Менять под мышью"
       motion_never: "Никогда не менять"
       poster_view_label: "Постеры вместо списка"

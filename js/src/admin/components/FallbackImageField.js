@@ -4,7 +4,7 @@ import Button from 'flarum/common/components/Button';
 import Icon from 'flarum/common/components/Icon';
 import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import extractText from 'flarum/common/utils/extractText';
-import tagButton from './TagButton';
+import PillPicker, { tagPills } from './PillPicker';
 import { loadTags } from '../tags';
 
 const KEY = 'tryhackx-thumb-sliders.fallback_image';
@@ -72,12 +72,14 @@ export default class FallbackImageField extends Component {
 
   targets() {
     const images = this.images();
-    const target = (tag, name, color, marked) => tagButton({ name, color, marked, chosen: this.tag === tag, onclick: () => (this.tag = tag) });
+    const items = [
+      { id: null, name: extractText(t('everywhere')), marked: true },
+      ...tagPills(this.tags).map((tag) => ({ ...tag, marked: !!images[tag.id] })),
+    ];
 
     return (
-      <div className="ThumbSliders-tags" role="group" aria-label={extractText(t('for'))}>
-        {target(null, t('everywhere'), null, !!this.attrs.stream())}
-        {this.tags.map((tag) => target(tag.id(), tag.name(), tag.color(), !!images[tag.id()]))}
+      <div role="group" aria-label={extractText(t('for'))}>
+        <PillPicker items={items} selected={[this.tag]} onpick={(id) => (this.tag = id)} />
       </div>
     );
   }

@@ -47,10 +47,10 @@ export default [
     .setting(setting('ratio', 'thumbs', select('ratio', ['2:3', '1:1', '16:9'])))
     .setting(setting('max_images', 'motion', number(1, 20)))
     .setting(setting('autoplay_speed', 'motion', number(1000, 10000)))
-    .setting(setting('motion_desktop', 'motion', select('motion', ['always', 'hover', 'never'])))
+    .setting(setting('motion_desktop', 'motion', select('motion', ['always', 'pause', 'hover', 'never'])))
     .setting(setting('motion_mobile', 'motion', select('motion', ['always', 'never'])))
     .setting(setting('poster_view', 'posters', select('poster_view', ['off', 'choice', 'default'])))
-    .setting(setting('poster_tags', 'posters', () => ({ type: 'tryhackx-tags' })))
+    .setting(setting('poster_tags', 'tags', () => ({ type: 'tryhackx-tags' })))
     .setting(setting('tags_enabled', 'tags', () => ({ type: 'tryhackx-tags' })))
     .setting(setting('tags_blurred', 'tags', () => ({ type: 'tryhackx-tags' })))
 

@@ -24,7 +24,7 @@ $tags = fn ($value): array => array_values(array_unique(array_filter(array_map('
 
 $avatars = $oneOf(['show', 'with_image', 'always', 'hide'], 'show');
 
-$motion = $oneOf(['always', 'hover', 'never'], 'always');
+$motion = $oneOf(['always', 'pause', 'hover', 'never'], 'pause');
 
 return [
     (new Extend\Frontend('forum'))
@@ -53,7 +53,7 @@ return [
         ->default('tryhackx-thumb-sliders.ratio', '2:3')
         ->default('tryhackx-thumb-sliders.max_images', 5)
         ->default('tryhackx-thumb-sliders.autoplay_speed', 1200)
-        ->default('tryhackx-thumb-sliders.motion_desktop', 'always')
+        ->default('tryhackx-thumb-sliders.motion_desktop', 'pause')
         ->default('tryhackx-thumb-sliders.motion_mobile', 'always')
         ->default('tryhackx-thumb-sliders.min_img_size', 50)
         ->default('tryhackx-thumb-sliders.max_img_size', 5000)
@@ -75,7 +75,7 @@ return [
         ->serializeToForum('thumbSlidersRatio', 'tryhackx-thumb-sliders.ratio', $oneOf(['2:3', '1:1', '16:9'], '2:3'))
         ->serializeToForum('thumbSlidersAutoplaySpeed', 'tryhackx-thumb-sliders.autoplay_speed', $between(1000, 10000, 1200))
         ->serializeToForum('thumbSlidersMotionDesktop', 'tryhackx-thumb-sliders.motion_desktop', $motion)
-        ->serializeToForum('thumbSlidersMotionMobile', 'tryhackx-thumb-sliders.motion_mobile', $motion)
+        ->serializeToForum('thumbSlidersMotionMobile', 'tryhackx-thumb-sliders.motion_mobile', $oneOf(['always', 'never'], 'always'))
         ->serializeToForum('thumbSlidersMinImageSize', 'tryhackx-thumb-sliders.min_img_size', fn ($value) => is_numeric($value) ? max(0, (int) $value) : 50)
         ->serializeToForum('thumbSlidersTags', 'tryhackx-thumb-sliders.tags_enabled', $tags)
         ->serializeToForum('thumbSlidersBlurredTags', 'tryhackx-thumb-sliders.tags_blurred', $tags)

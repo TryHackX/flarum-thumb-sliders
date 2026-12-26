@@ -48,6 +48,7 @@ tryhackx-thumb-sliders:
       motion_mobile_label: "En el móvil"
       motion_mobile_help: "«Nunca» carga solo una imagen por tema."
       motion_always: "Cambiar todo el tiempo"
+      motion_pause: "Cambiar siempre, detener bajo el ratón"
       motion_hover: "Cambiar bajo el ratón"
       motion_never: "No cambiar nunca"
       poster_view_label: "Carteles en lugar de la lista"

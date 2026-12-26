@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.0] - 2026-12-26
+
+### Added
+- **Images can change all the time, also under the mouse.** Changing all the time and stopping under the mouse has its own choice now, and it is the default for computers.
+- Long lists of tags in the panel are folded. You see only the chosen tags, and a button opens the rest with a search field.
+
+### Changed
+- In the poster view images change in the way chosen for the list, and not only under the mouse.
+- All settings with tags stand together at the bottom of *Look*, in the full width of the page.
+
+### Fixed
+- The icons on the tabs of the panel are in line with their names.
+
 ## [2.3.0] - 2026-12-26
 
 Needs Flarum 2.1.

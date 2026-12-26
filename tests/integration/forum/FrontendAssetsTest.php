@@ -43,6 +43,6 @@ class FrontendAssetsTest extends TestCase
 
         $adminCss = $this->compiledCss('admin');
         $this->assertStringContainsString('.ThumbSliders-fallback-file', $adminCss);
-        $this->assertStringContainsString('.ThumbSliders-tag', $adminCss);
+        $this->assertStringContainsString('.PillPicker-pill', $adminCss);
     }
 }

@@ -9,3 +9,12 @@ tryhackx-avatars:
     mode_with_image: "主题有图片时隐藏"
     mode_always: "显示任何缩略图时隐藏"
     mode_hide: "从不显示"
+
+tryhackx-pills:
+  admin:
+    choose: "从列表中选择（{count}）"
+    close: "收起列表"
+    search: "搜索…"
+    chosen: "已选：{count}"
+    all: "全选"
+    none: "清除"

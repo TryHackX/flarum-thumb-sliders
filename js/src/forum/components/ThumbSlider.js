@@ -99,7 +99,7 @@ export default class ThumbSlider extends Component {
     clearInterval(this.timer);
     if (!visible) return;
     if (this.current < 0) this.loadAfter(-1);
-    if (!still() && this.images.length > 1 && this.attrs.motion() !== 'never') this.timer = setInterval(() => this.next(), this.attrs.speed);
+    if (!still() && this.images.length > 1 && this.attrs.motion() !== 'never') this.timer = setInterval(() => this.moves() && this.next(), this.attrs.speed);
   }
 
   loadAfter(from) {
@@ -137,8 +137,13 @@ export default class ThumbSlider extends Component {
     this.dom.classList.add(this.attrs.fallback ? 'ThumbSlider--fallback' : 'ThumbSlider--probing');
   }
 
+  moves() {
+    const motion = this.attrs.motion();
+
+    return !document.hidden && this.current >= 0 && (motion === 'always' || this.held === (motion === 'hover'));
+  }
+
   next() {
-    if (document.hidden || this.current < 0 || this.held !== (this.attrs.motion() === 'hover')) return;
     this.loadAfter(this.current);
     const count = this.images.length;
     for (let step = 1; step < count; step++) {

@@ -48,11 +48,7 @@ function searchImage(url) {
   );
 }
 
-function motion() {
-  const chosen = setting(phone() ? 'MotionMobile' : 'MotionDesktop') || 'always';
-
-  return posters() && chosen === 'always' ? 'hover' : chosen;
-}
+const motion = () => setting(phone() ? 'MotionMobile' : 'MotionDesktop') || 'always';
 
 app.initializers.add('tryhackx-thumb-sliders', () => {
   installDiscussionListLayout();

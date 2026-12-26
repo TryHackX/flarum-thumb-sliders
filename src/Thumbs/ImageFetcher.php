@@ -22,9 +22,6 @@ class ImageFetcher
     ) {
     }
 
-    /**
-     * The bytes of an image, read from the forum's own disk when it is there, or null when it cannot be had.
-     */
     public function read(string $url): ?string
     {
         if (!$this->sources->allows($url)) {
@@ -109,9 +106,6 @@ class ImageFetcher
         return $contents === '' ? null : $contents;
     }
 
-    /**
-     * An address of the host outside private and reserved networks, so the server never asks its own neighbours.
-     */
     protected function publicAddress(string $host): ?string
     {
         $host = trim($host, '[]');

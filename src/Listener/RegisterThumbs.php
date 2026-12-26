@@ -11,10 +11,6 @@ use Psr\Log\LoggerInterface;
 use TryHackX\ThumbSliders\Api\DiscussionThumbFields;
 use TryHackX\ThumbSliders\Thumbs\ThumbStore;
 
-/**
- * Writes down the images of new and edited topics. The scheduled command downloads them later,
- * so nobody waits for a foreign server while posting.
- */
 class RegisterThumbs
 {
     public function __construct(protected ThumbStore $store, protected DiscussionThumbFields $fields, protected LoggerInterface $log)

@@ -4,10 +4,6 @@ namespace TryHackX\ThumbSliders\Api;
 
 use TryHackX\ThumbSliders\Thumbs\ThumbStore;
 
-/**
- * Turns the addresses found in posts into the ones that the list loads: the forum's own small files,
- * without the images known to be dead, and FoF Upload's thumbnails for the rest.
- */
 class Addresses
 {
     public function __construct(protected ThumbStore $thumbs, protected SmallVersions $small)
@@ -16,9 +12,7 @@ class Addresses
 
     /**
      * @template K of array-key
-     *
      * @param array<K, array<int, string>> $lists
-     *
      * @return array<K, array{images: array<int, string>, checked: bool}>
      */
     public function of(array $lists): array

@@ -96,7 +96,6 @@ class UploadFallbackImageController implements RequestHandlerInterface
 
     protected function shrink(string $contents): string
     {
-        // Turning the photo upright after it is made smaller takes a fraction of the memory.
         $images = new ImageManager($this->images->driver()::class, autoOrientation: false);
 
         return (string) $images->read($contents)->scaleDown(self::SIDE, self::SIDE)->orient()->toWebp(82);

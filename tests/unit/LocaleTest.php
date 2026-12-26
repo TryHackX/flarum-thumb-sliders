@@ -50,8 +50,8 @@ class LocaleTest extends TestCase
         $en = self::locale('en');
         $other = self::locale($code);
         $variables = function (string $text): array {
-            preg_match_all('/\{(\w+)/', $text, $found);
-            $names = array_diff(array_unique($found[1]), ['one', 'few', 'many', 'other']);
+            preg_match_all('/\{(\w+)(?:\}|, plural)/', $text, $found);
+            $names = array_unique($found[1]);
             sort($names);
 
             return $names;

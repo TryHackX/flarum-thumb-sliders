@@ -1,4 +1,3 @@
-// Shared file: identical copy in flarum-thumb-sliders and flarum-topic-rating.
 import app from 'flarum/admin/app';
 import Icon from 'flarum/common/components/Icon';
 

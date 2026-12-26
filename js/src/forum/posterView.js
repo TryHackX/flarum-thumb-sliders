@@ -117,7 +117,6 @@ export default function installPosterView() {
 
     vnode.attrs.className += ' DiscussionList--posters';
 
-    // New keys make Mithril build the rows anew when the view changes.
     list.children.forEach((page) => page.children.forEach((row) => (row.key = 'poster-' + row.key)));
   });
 

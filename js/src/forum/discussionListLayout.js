@@ -1,4 +1,3 @@
-// Shared file: identical copy in flarum-thumb-sliders and flarum-topic-rating.
 import app from 'flarum/forum/app';
 import { override } from 'flarum/common/extend';
 import DiscussionListItem from 'flarum/forum/components/DiscussionListItem';

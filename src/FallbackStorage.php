@@ -11,7 +11,6 @@ final class FallbackStorage
 {
     public const DIR = 'extensions/tryhackx-thumb-sliders/fallback';
 
-    // No SVG: it can carry scripts.
     public const EXTENSIONS = ['webp', 'jpg', 'jpeg', 'png', 'gif', 'bmp', 'avif'];
 
     private const CACHE_SECONDS = 3600;

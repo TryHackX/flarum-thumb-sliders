@@ -100,8 +100,6 @@ class DiscussionThumbFields
     }
 
     /**
-     * The images of a topic in the order of the list: the one its author chose, then the rest of the first post.
-     *
      * @return array<int, string>
      */
     public function extract(Discussion $discussion): array

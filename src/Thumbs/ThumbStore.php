@@ -22,7 +22,6 @@ class ThumbStore
 
     /**
      * @param array<int, string> $urls
-     *
      * @return array<string, string|null> original address => address of the small file, null for a dead image; unknown ones are left out
      */
     public function of(array $urls): array
@@ -59,8 +58,6 @@ class ThumbStore
     }
 
     /**
-     * Images that a post no longer shows are checked again within a minute and removed when no topic uses them.
-     *
      * @param array<int, string> $except
      */
     public function doubt(int $postId, array $except = []): void

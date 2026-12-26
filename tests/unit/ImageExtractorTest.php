@@ -118,7 +118,7 @@ class ImageExtractorTest extends TestCase
 
         $this->assertSame(
             ['https://example.com/big.jpg', 'https://example.com/no-size.jpg'],
-            ImageExtractor::extract($html, 50, 5000, 50, 5000, 10)
+            ImageExtractor::extract($html, 50, 5000, 10)
         );
     }
 }

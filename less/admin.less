@@ -1,324 +1,195 @@
-.ThumbSliders-support {
-  text-align: center;
+.ThumbSliders-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
 
-  .Button .icon {
-    color: #e74c3c;
+.ThumbSliders-tag {
+  padding: 4px 10px;
+  border: 1px solid var(--tag-color);
+  border-radius: var(--border-radius);
+  background: none;
+  color: var(--text-color);
+  cursor: pointer;
+
+  &.is-chosen {
+    background: var(--tag-color);
+    color: #fff;
+    text-shadow: 0 0 2px rgba(0, 0, 0, 0.6);
+  }
+
+  &.is-marked::after {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-inline-start: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    vertical-align: middle;
+  }
+
+  &:hover,
+  &:focus-visible {
+    outline: 2px solid var(--tag-color);
+    outline-offset: 1px;
   }
 }
 
-.ThumbSlidersFallbackManager {
-  margin-top: 16px;
+.ThumbSliders-fallback {
+  align-items: stretch;
+  max-width: none;
 
-  &__notice {
-    margin-bottom: 8px;
-    font-style: italic;
-  }
-
-  &__upload {
+  &-upload {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin: 8px 0 12px;
+    gap: 12px;
+    margin: 10px 0;
+  }
 
-    // The file input is visually hidden inside the label, so show the
-    // keyboard focus ring on the label itself.
-    .Button {
-      .add-keyboard-focus-ring(":focus-within");
+  &-error {
+    margin: 8px 0;
+    color: var(--alert-error-bg, #d83e3e);
+  }
+
+  &-files {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  &-file {
+    position: relative;
+    border: 2px solid transparent;
+    border-radius: var(--border-radius);
+
+    &.is-chosen {
+      border-color: var(--primary-color);
     }
   }
 
-  &__status {
-    color: var(--muted-color);
-    font-size: 13px;
-  }
-
-  &__error {
-    margin: 8px 0;
-    padding: 8px 12px;
-    background: rgba(192, 57, 43, 0.1);
-    border: 1px solid rgba(192, 57, 43, 0.3);
-    color: #c0392b;
-    border-radius: 4px;
-    font-size: 13px;
-  }
-
-  &__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
-    gap: 10px;
-    margin-top: 12px;
-  }
-
-  &__item {
-    position: relative;
-    aspect-ratio: ~"2 / 3";
-    border-radius: 4px;
+  &-image {
+    display: block;
+    width: 100%;
+    aspect-ratio: ~'2 / 3';
+    padding: 0;
     overflow: hidden;
+    border: 0;
+    border-radius: var(--border-radius);
+    background: var(--control-bg);
     cursor: pointer;
-    border: 2px solid transparent;
-    background: rgba(0, 0, 0, 0.05);
-    transition: border-color 0.15s, box-shadow 0.15s;
-    .add-keyboard-focus-ring();
 
     img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: block;
     }
+  }
 
-    &:hover {
-      border-color: rgba(77, 105, 142, 0.5);
+  &-delete {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.6);
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--alert-error-bg, #d83e3e);
     }
+  }
+}
 
-    &--active {
-      border-color: var(--primary-color, #4D698E);
-      box-shadow: 0 0 0 2px rgba(77, 105, 142, 0.3);
-    }
+.ThumbSliders-dead {
+  align-items: stretch;
+  max-width: none;
 
-    &-active {
-      position: absolute;
-      bottom: 4px;
-      left: 4px;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: var(--primary-color, #4D698E);
-      color: #fff;
-      display: flex;
+  &-list {
+    margin: 8px 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
       align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+      gap: 4px 12px;
+      padding: 8px 0;
+      border-top: 1px solid var(--control-bg);
     }
 
-    &-delete {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.7);
-      color: #fff;
-      border: none;
-      cursor: pointer;
-      font-size: 11px;
-      line-height: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-      transition: background 0.15s;
+    a {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
-      &:hover {
-        background: #c0392b;
+    .helpText {
+      margin: 0;
+    }
+
+    @media @phone {
+      li {
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+
+      a {
+        grid-column: ~'1 / -1';
       }
     }
   }
+}
 
-  &__clear {
-    margin-top: 10px;
+.ThumbSliders-support {
+  align-self: flex-start;
+  width: auto;
+
+  .Button-icon {
+    color: #e74c3c;
   }
 }
 
-.SupportModal .Modal-body {
-  padding: 20px 24px;
-}
+.tryhackx-thumb-sliders-Page .AdminPage-settingsForm--sectioned {
+  max-width: none;
 
-.SupportModal-description {
-  color: var(--muted-color);
-  font-size: 14px;
-  line-height: 1.6;
-  margin: 0 0 20px;
-  text-align: center;
-}
-
-.SupportModal-wallets {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.SupportModal-wallet {
-  border: 1px solid var(--control-bg);
-  border-radius: 8px;
-  padding: 12px 14px;
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.SupportModal-walletHeader {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-  font-size: 14px;
-  margin-bottom: 8px;
-
-  i {
-    font-size: 18px;
+  .SettingsSection:has(.ThumbSliders-fallback, .ThumbSliders-tags) {
+    --settings-section-body-max-width: 1500px;
   }
-}
 
-.SupportModal-walletAddress {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  @media (min-width: 1400px) {
+    > .Form-body {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 48px;
+      align-items: start;
+    }
 
-  code {
-    flex: 1;
-    font-size: 11px;
-    padding: 6px 10px;
-    background: var(--control-bg);
-    border-radius: 4px;
-    word-break: break-all;
-    line-height: 1.4;
-    font-family: 'Fira Code', 'Consolas', monospace;
-    user-select: all;
-  }
-}
+    > .Form-body > .SettingsSection:first-child:nth-last-child(2) {
+      grid-column: ~'1 / -1';
+    }
 
-.SupportModal-copyBtn {
-  flex-shrink: 0;
-  min-width: 34px;
-  min-height: 34px;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 4px;
-  transition: background 0.2s, color 0.2s;
+    > .Form-body > .SettingsSection {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
 
-  &--copied {
-    color: #2e7d32 !important;
-    background: rgba(46, 125, 50, 0.12) !important;
-  }
-}
-
-.SupportModal-thanks {
-  text-align: center;
-  color: var(--muted-color);
-  font-size: 13px;
-  margin: 16px 0 0;
-  font-style: italic;
-}
-
-// Shared avatar section (mirrored in flarum-topic-rating/less/admin.less).
-.AvatarSettings {
-  margin-top: 16px;
-
-  &-notice {
-    margin: 6px 0 10px;
-    padding: 8px 12px;
-    background: rgba(52, 152, 219, 0.08);
-    border-left: 3px solid var(--primary-color, #3498db);
-    border-radius: 3px;
-    font-style: normal;
-
-    i {
-      margin-right: 4px;
-      color: var(--primary-color, #3498db);
+    > .Form-body > .Form-controls {
+      grid-column: ~'1 / -1';
     }
   }
 
-  &-error {
-    margin: 8px 0;
-    padding: 8px 12px;
-    background: rgba(192, 57, 43, 0.1);
-    border: 1px solid rgba(192, 57, 43, 0.3);
-    color: #c0392b;
-    border-radius: 4px;
-    font-size: 13px;
-  }
-
-  &-devices {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 14px;
-    margin-top: 10px;
-  }
-
-  &-device {
-    border: 1px solid var(--control-bg);
-    border-radius: 8px;
-    padding: 12px;
-    background: rgba(0, 0, 0, 0.02);
-  }
-
-  &-deviceHeader {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 600;
-    font-size: 13px;
-    margin-bottom: 8px;
-  }
-
-  &-deviceIcon {
-    color: var(--muted-color);
-  }
-
-  &-deviceHint {
-    margin-top: 8px;
-    font-size: 12px;
-    line-height: 1.4;
-  }
-
-  // Keep the native <select> at its natural (content) width — deliberately NO
-  // `width: 100%` (that over-stretched it). `max-width: 100%` caps it to the
-  // card so long labels clip with an ellipsis instead of overflowing (full text
-  // still shows when the native picker opens).
-  .Select {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-  }
-
-  .Select select,
-  .Select-input {
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-}
-
-// Delete-confirmation modal for the fallback image library.
-.DeleteFallbackImageModal {
-  .DeleteFallbackImageModal-content {
-    text-align: center;
-  }
-
-  .DeleteFallbackImageModal-preview {
-    margin-bottom: 12px;
-
-    img {
-      max-width: 120px;
-      max-height: 180px;
-      border-radius: 4px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  @media (min-width: 1900px) {
+    > .Form-body:has(> .SettingsSection:nth-child(3)) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-  }
-
-  .DeleteFallbackImageModal-message {
-    margin-bottom: 4px;
-  }
-
-  .DeleteFallbackImageModal-filename {
-    font-size: 85%;
-    opacity: 0.75;
-    word-break: break-all;
-  }
-
-  .DeleteFallbackImageModal-error {
-    color: var(--error-color, #d83e3e);
-    margin: 8px 0;
-  }
-
-  .DeleteFallbackImageModal-buttons {
-    display: flex;
-    gap: 8px;
-    justify-content: center;
-    margin-top: 16px;
   }
 }

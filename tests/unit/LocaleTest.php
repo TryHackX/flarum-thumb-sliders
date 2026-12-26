@@ -3,6 +3,7 @@
 namespace TryHackX\ThumbSliders\Tests\unit;
 
 use Flarum\Testing\unit\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Yaml\Yaml;
 
@@ -14,77 +15,98 @@ class LocaleTest extends TestCase
     }
 
     /**
-     * @return array<string, string> flattened dot-keys => string
+     * @return array<string, string>
      */
     protected static function flatten(array $tree, string $prefix = ''): array
     {
         $flat = [];
+
         foreach ($tree as $key => $value) {
-            $path = $prefix === '' ? (string) $key : $prefix . '.' . $key;
-            if (is_array($value)) {
-                $flat += self::flatten($value, $path);
-            } else {
-                $flat[$path] = (string) $value;
-            }
+            $flat += is_array($value) ? self::flatten($value, "$prefix$key.") : ["$prefix$key" => (string) $value];
         }
 
         return $flat;
     }
 
+    /**
+     * @return array<string, string>
+     */
     protected static function locale(string $code): array
     {
-        return self::flatten(Yaml::parseFile(self::root() . "/locale/$code.yml"));
+        return self::flatten(Yaml::parseFile(self::root()."/locale/$code.yml")) + self::flatten(Yaml::parseFile(self::root()."/locale/shared/$code.yml"));
     }
 
-    #[Test]
-    public function english_and_polish_define_the_same_keys(): void
+    public static function languages(): array
     {
-        $en = array_keys(self::locale('en'));
-        $pl = array_keys(self::locale('pl'));
-        sort($en);
-        sort($pl);
+        $codes = array_map(fn (string $path): string => basename($path, '.yml'), glob(self::root().'/locale/*.yml'));
 
-        $this->assertSame([], array_values(array_diff($en, $pl)), 'Missing in pl.yml');
-        $this->assertSame([], array_values(array_diff($pl, $en)), 'Missing in en.yml');
+        return array_combine($codes, array_map(fn (string $code): array => [$code], $codes));
     }
 
     #[Test]
-    public function every_literal_key_used_in_the_code_exists(): void
+    #[DataProvider('languages')]
+    public function every_language_has_the_same_keys_and_variables(string $code): void
     {
         $en = self::locale('en');
+        $other = self::locale($code);
+        $variables = function (string $text): array {
+            preg_match_all('/\{(\w+)/', $text, $found);
+            $names = array_diff(array_unique($found[1]), ['one', 'few', 'many', 'other']);
+            sort($names);
+
+            return $names;
+        };
+
+        $this->assertSame([], array_values(array_diff(array_keys($en), array_keys($other))), "Missing in $code.yml");
+        $this->assertSame([], array_values(array_diff(array_keys($other), array_keys($en))), "Unknown in $code.yml");
+
+        foreach ($en as $key => $text) {
+            $this->assertNotSame('', trim($other[$key]), $key);
+            $this->assertSame($variables($text), $variables($other[$key]), $key);
+        }
+    }
+
+    #[Test]
+    public function every_key_used_in_the_code_exists(): void
+    {
         $used = [];
 
-        // Frontend: app.translator.trans('literal.key')
-        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(self::root() . '/js/src', \FilesystemIterator::SKIP_DOTS));
-        foreach ($files as $file) {
-            if (preg_match_all("/translator\\.trans\\(\\s*'([a-z0-9_.-]+)'\\s*[,)]/i", file_get_contents($file->getPathname()), $m)) {
-                array_push($used, ...$m[1]);
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(self::root().'/js/src', \FilesystemIterator::SKIP_DOTS)) as $file) {
+            $code = file_get_contents($file->getPathname());
+            preg_match_all("/translator\\.trans\\(\\s*'([\\w.-]+[^.'])'\\s*[,)]/", $code, $found);
+            array_push($used, ...$found[1]);
+
+            if (preg_match("/translator\\.trans\\('([\\w.-]+)\\.' \\+ key/", $code, $prefix)) {
+                preg_match_all("/\\bt\\('([\\w.]+)'(?!\\s*\\+)/", $code, $found);
+                array_push($used, ...array_map(fn (string $key): string => "$prefix[1].$key", $found[1]));
             }
         }
 
-        // Backend: controller error keys + direct trans() calls.
-        foreach (glob(self::root() . '/src/Api/Controller/*.php') as $file) {
-            $php = file_get_contents($file);
-            if (preg_match_all("/->error\\('([a-z_]+)'/", $php, $m)) {
-                foreach ($m[1] as $key) {
-                    $used[] = 'tryhackx-thumb-sliders.api.' . $key;
-                }
+        $panel = file_get_contents(self::root().'/js/src/admin/extend.js');
+        preg_match_all("/setting\\('(\\w+)', '\\w+'/", $panel, $settings);
+        preg_match_all("/select\\('(\\w+)', \\[([^\\]]+)\\]/", $panel, $selects, PREG_SET_ORDER);
+        preg_match_all("/\\.(tab|section)\\(\\1\\('(\\w+)'/", $panel, $places, PREG_SET_ORDER);
+
+        foreach (array_diff($settings[1], ['fallback_image']) as $name) {
+            array_push($used, "tryhackx-thumb-sliders.admin.settings.{$name}_label", "tryhackx-thumb-sliders.admin.settings.{$name}_help");
+        }
+        foreach ($selects as [, $name, $values]) {
+            foreach (preg_split('/[^\\w:]+/', $values, -1, PREG_SPLIT_NO_EMPTY) as $value) {
+                $used[] = "tryhackx-thumb-sliders.admin.settings.{$name}_".str_replace(':', 'x', $value);
             }
-            if (preg_match_all("/->trans\\('([a-z0-9_.-]+)'\\)/i", $php, $m)) {
-                array_push($used, ...$m[1]);
-            }
+        }
+        foreach ($places as [, $kind, $id]) {
+            $used[] = "tryhackx-thumb-sliders.admin.{$kind}s.$id";
+        }
+        foreach (['mode_show', 'mode_with_image', 'mode_always', 'mode_hide', 'device_desktop', 'device_mobile', 'help_desktop', 'help_mobile'] as $key) {
+            $used[] = "tryhackx-avatars.admin.$key";
+        }
+        foreach (glob(self::root().'/src/{,*/,*/*/}*.php', GLOB_BRACE) as $path) {
+            preg_match_all("/->error\\('(\\w+)'|'tryhackx-thumb-sliders\\.api\\.(\\w+)'/", file_get_contents($path), $found);
+            array_push($used, ...array_map(fn (string $key): string => "tryhackx-thumb-sliders.api.$key", array_filter([...$found[1], ...$found[2]])));
         }
 
-        // Dynamically built shared avatar keys.
-        foreach (['show', 'with_image', 'always', 'hide'] as $mode) {
-            $used[] = 'tryhackx-avatars.admin.mode_' . $mode;
-        }
-        foreach (['desktop', 'mobile'] as $device) {
-            $used[] = 'tryhackx-avatars.admin.device_' . $device;
-        }
-
-        $this->assertNotEmpty($used);
-        $missing = array_values(array_diff(array_unique($used), array_keys($en)));
-        $this->assertSame([], $missing, 'Translation keys used in code but missing from en.yml');
+        $this->assertGreaterThan(100, count(array_unique($used)));
+        $this->assertSame([], array_values(array_diff(array_unique($used), array_keys(self::locale('en')))), 'Used in the code, missing in en.yml');
     }
 }

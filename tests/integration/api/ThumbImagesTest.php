@@ -22,7 +22,7 @@ class ThumbImagesTest extends TestCase
     {
         parent::setUp();
 
-        $this->extension('tryhackx-thumb-sliders');
+        $this->extension('flarum-bbcode', 'tryhackx-thumb-sliders');
 
         $img = '<r><IMG src="' . self::IMG . '"><s>[img]</s>' . self::IMG . '<e>[/img]</e></IMG></r>';
 
@@ -31,15 +31,10 @@ class ThumbImagesTest extends TestCase
                 $this->normalUser(),
             ],
             Discussion::class => [
-                // 1: a normal discussion whose opening post has an image.
                 ['id' => 1, 'title' => 'With image', 'user_id' => 2, 'first_post_id' => 1, 'comment_count' => 1, 'created_at' => Carbon::now()->subDays(5)],
-                // 2: plain-text opening post.
                 ['id' => 2, 'title' => 'Text only', 'user_id' => 2, 'first_post_id' => 2, 'comment_count' => 1, 'created_at' => Carbon::now()->subDays(4)],
-                // 3: opening post hidden by a moderator, discussion still listed.
                 ['id' => 3, 'title' => 'Hidden opening post', 'user_id' => 1, 'first_post_id' => 3, 'comment_count' => 1, 'created_at' => Carbon::now()->subDays(3)],
-                // 4: image below the minimum size ([img width=20 height=20]).
                 ['id' => 4, 'title' => 'Tiny image', 'user_id' => 2, 'first_post_id' => 4, 'comment_count' => 1, 'created_at' => Carbon::now()->subDays(2)],
-                // 5: opening post still private (e.g. held for approval).
                 ['id' => 5, 'title' => 'Private opening post', 'user_id' => 1, 'first_post_id' => 5, 'comment_count' => 1, 'created_at' => Carbon::now()->subDays(1)],
             ],
             Post::class => [
@@ -103,7 +98,6 @@ class ThumbImagesTest extends TestCase
     #[Test]
     public function a_switch_saved_off_by_the_settings_form_counts_as_disabled(): void
     {
-        // Flarum's settings form stores a switched-off boolean as an empty string.
         $this->setting('tryhackx-thumb-sliders.enabled', '');
 
         $this->assertSame([], $this->listDiscussions()['1']['thumbImages']);
@@ -112,8 +106,6 @@ class ThumbImagesTest extends TestCase
     #[Test]
     public function emptied_number_fields_fall_back_to_the_defaults(): void
     {
-        // A cleared field is stored as ''. It used to become 0: "max dimension 0"
-        // dropped every image with known dimensions, "max images 0" kept one.
         $this->setting('tryhackx-thumb-sliders.max_img_size', '');
         $this->setting('tryhackx-thumb-sliders.max_images', '');
         $this->setting('tryhackx-thumb-sliders.min_img_size', '');
@@ -138,18 +130,15 @@ class ThumbImagesTest extends TestCase
     #[Test]
     public function images_of_a_hidden_opening_post_are_not_listed_to_users_who_cannot_see_it(): void
     {
-        $this->assertSame([], $this->listDiscussions()['3']['thumbImages'] ?? []);
-        $this->assertSame([], $this->listDiscussions(2)['3']['thumbImages'] ?? []);
+        $this->assertSame([], $this->listDiscussions()['3']['thumbImages']);
+        $this->assertSame([], $this->listDiscussions(2)['3']['thumbImages']);
 
-        // An admin can see the hidden post, so the thumbnail stays.
         $this->assertSame([self::IMG], $this->listDiscussions(1)['3']['thumbImages']);
     }
 
     #[Test]
     public function visibility_is_checked_even_when_first_post_was_loaded_without_scoping(): void
     {
-        // Flarum 2.0 pre-releases (rc.x) eager-load `firstPost` WITHOUT applying
-        // post visibility scopes; reproduce that by loading it unscoped.
         $this->app();
         $fields = $this->app()->getContainer()->make(DiscussionThumbFields::class);
 
@@ -161,14 +150,14 @@ class ThumbImagesTest extends TestCase
         $member = User::findOrFail(2);
         $admin = User::findOrFail(1);
 
-        $this->assertSame([], $fields->imagesFor($hidden, $guest));
-        $this->assertSame([], $fields->imagesFor($hidden, $member));
-        $this->assertSame([self::IMG], $fields->imagesFor($hidden, $admin));
+        $this->assertSame([], $fields->imagesFor($hidden, $guest)['images']);
+        $this->assertSame([], $fields->imagesFor($hidden, $member)['images']);
+        $this->assertSame([self::IMG], $fields->imagesFor($hidden, $admin)['images']);
 
-        $this->assertSame([], $fields->imagesFor($private, $guest));
-        $this->assertSame([], $fields->imagesFor($private, $member));
+        $this->assertSame([], $fields->imagesFor($private, $guest)['images']);
+        $this->assertSame([], $fields->imagesFor($private, $member)['images']);
 
-        $this->assertSame([self::IMG], $fields->imagesFor($normal, $guest));
+        $this->assertSame([self::IMG], $fields->imagesFor($normal, $guest)['images']);
     }
 
     #[Test]
@@ -185,31 +174,22 @@ class ThumbImagesTest extends TestCase
     #[Test]
     public function create_endpoint_still_carries_thumb_images(): void
     {
-        // Core includes firstPost on Create, so the new discussion arrives in
-        // the frontend store with the attribute (and can show a thumb at once).
         $response = $this->send(
-            // As the admin: fixture posts are "now", so a member would hit flood control.
             $this->request('POST', '/api/discussions', [
                 'authenticatedAs' => 1,
-                'json' => ['data' => ['type' => 'discussions', 'attributes' => ['title' => 'Brand new', 'content' => 'Hello there, world']]],
+                'json' => ['data' => ['type' => 'discussions', 'attributes' => ['title' => 'Brand new', 'content' => 'Hello [img]'.self::IMG.'[/img]']]],
             ])
         );
 
         $this->assertEquals(201, $response->getStatusCode(), (string) $response->getBody());
         $body = json_decode((string) $response->getBody(), true);
 
-        $this->assertArrayHasKey('thumbImages', $body['data']['attributes']);
-        $this->assertSame([], $body['data']['attributes']['thumbImages']);
+        $this->assertSame([self::IMG], $body['data']['attributes']['thumbImages']);
     }
 
     #[Test]
     public function included_discussions_do_not_lazy_load_first_post_per_row(): void
     {
-        // Eight discussions, each with an opening post plus a reply by user 2,
-        // listed through the posts endpoint with the discussion included. The
-        // attribute used to lazy-load firstPost once per discussion here (an
-        // N+1, caught by flarum/testing's repeated-query detector); it is now
-        // simply omitted where firstPost is not already loaded.
         $discussions = [];
         $posts = [];
         for ($i = 0; $i < 8; $i++) {
@@ -247,7 +227,6 @@ class ThumbImagesTest extends TestCase
         }
         $this->prepareDatabase([Discussion::class => $discussions, Post::class => $posts]);
 
-        // The repeated-query detector fails the test on an N+1.
         $rows = $this->listDiscussions();
 
         $this->assertSame(['https://example.com/l0.jpg'], $rows['200']['thumbImages']);

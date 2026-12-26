@@ -2,113 +2,100 @@
 
 namespace TryHackX\ThumbSliders;
 
-use Flarum\Extend;
-use Flarum\Api\Resource\DiscussionResource;
 use Flarum\Api\Endpoint;
-use TryHackX\ThumbSliders\Api\DiscussionThumbFields;
-use TryHackX\ThumbSliders\FallbackStorage;
-use TryHackX\ThumbSliders\Api\Controller\UploadFallbackImageController;
-use TryHackX\ThumbSliders\Api\Controller\ListFallbackImagesController;
+use Flarum\Api\Resource\DiscussionResource;
+use Flarum\Extend;
+use Illuminate\Console\Scheduling\Event;
+use TryHackX\ThumbSliders\Api\Controller\CheckDeadImagesController;
 use TryHackX\ThumbSliders\Api\Controller\DeleteFallbackImageController;
+use TryHackX\ThumbSliders\Api\Controller\ListDeadImagesController;
+use TryHackX\ThumbSliders\Api\Controller\ListFallbackImagesController;
+use TryHackX\ThumbSliders\Api\Controller\UploadFallbackImageController;
+use TryHackX\ThumbSliders\Api\DiscussionThumbFields;
+use TryHackX\ThumbSliders\Api\ThumbBatch;
+use TryHackX\ThumbSliders\Console\MakeThumbsCommand;
+use TryHackX\ThumbSliders\Listener\RegisterThumbs;
 
-// Shared avatar-display mode, coordinated with flarum-topic-rating. Kept valid
-// here (instead of via ->default()) because BOTH extensions serialize the same
-// neutral `tryhackx-avatars.*` keys, and ->default() throws if the same key is
-// registered twice. The serializer is duplicate-safe: ForumResource fields are
-// keyed by attribute name (last-wins) and both extensions yield the same value.
-$normalizeAvatarMode = function ($value) {
-    $v = is_string($value) ? $value : '';
+$oneOf = fn (array $values, string $default) => fn ($value): string => in_array($value, $values, true) ? $value : $default;
 
-    return in_array($v, ['show', 'with_image', 'always', 'hide'], true) ? $v : 'show';
-};
+$between = fn (int $min, int $max, int $default) => fn ($value): int => (int) $value > 0 ? max($min, min($max, (int) $value)) : $default;
 
-// Clamp a numeric setting to the range its admin input advertises. The number
-// field's min/max are only HTML hints and are not enforced on save, so a typo
-// (e.g. a 120 ms autoplay, or a 0 / 99999 px width) would otherwise reach every
-// visitor's browser as-is.
-$clampInt = function (int $min, int $max, int $default) {
-    return function ($value) use ($min, $max, $default) {
-        $v = (int) $value;
+$tags = fn ($value): array => array_values(array_unique(array_filter(array_map('intval', (array) json_decode((string) $value, true)))));
 
-        return $v > 0 ? max($min, min($max, $v)) : $default;
-    };
-};
+$avatars = $oneOf(['show', 'with_image', 'always', 'hide'], 'show');
+
+$motion = $oneOf(['always', 'hover', 'never'], 'always');
 
 return [
     (new Extend\Frontend('forum'))
-        ->js(__DIR__ . '/js/dist/forum.js')
-        ->css(__DIR__ . '/less/forum.less'),
+        ->js(__DIR__.'/js/dist/forum.js')
+        ->css(__DIR__.'/less/forum.less')
+        ->content(SocialPreview::class, -100),
 
     (new Extend\Frontend('admin'))
-        ->js(__DIR__ . '/js/dist/admin.js')
-        ->css(__DIR__ . '/less/admin.less'),
+        ->js(__DIR__.'/js/dist/admin.js')
+        ->css(__DIR__.'/less/admin.less'),
 
-    new Extend\Locales(__DIR__ . '/locale'),
+    new Extend\Locales(__DIR__.'/locale'),
+    new Extend\Locales(__DIR__.'/locale/shared'),
 
     (new Extend\ApiResource(DiscussionResource::class))
-        // Add the thumbImages array attribute (definition + extraction live in a
-        // dedicated, constructor-injected class — see DiscussionThumbFields).
         ->fields(DiscussionThumbFields::class)
-        // Eager-load firstPost for the thumbImages getter WITHOUT serializing it.
-        // The core Index endpoint does not include firstPost; addDefaultInclude
-        // would not only eager-load it but ALSO serialize it on every row, which
-        // forces a per-row contentHtml Formatter::render() (PostResource) and
-        // bloats the payload. The frontend reads only the `thumbImages` attribute,
-        // so eagerLoad gives imagesFor() the in-memory relation (no N+1) without
-        // the render / payload cost.
-        ->endpoint(Endpoint\Index::class, function (Endpoint\Index $endpoint) {
-            return $endpoint->eagerLoad(['firstPost']);
-        }),
+        ->endpoint(Endpoint\Index::class, fn (Endpoint\Index $endpoint) => $endpoint->after(ThumbBatch::class)),
 
-    // Register default settings
+    (new Extend\Event())
+        ->subscribe(RegisterThumbs::class),
+
     (new Extend\Settings())
+        ->default('tryhackx-thumb-sliders.enabled', true)
+        ->default('tryhackx-thumb-sliders.slider_width', 150)
+        ->default('tryhackx-thumb-sliders.phone_width', 56)
+        ->default('tryhackx-thumb-sliders.ratio', '2:3')
+        ->default('tryhackx-thumb-sliders.max_images', 5)
+        ->default('tryhackx-thumb-sliders.autoplay_speed', 1200)
+        ->default('tryhackx-thumb-sliders.motion_desktop', 'always')
+        ->default('tryhackx-thumb-sliders.motion_mobile', 'always')
         ->default('tryhackx-thumb-sliders.min_img_size', 50)
         ->default('tryhackx-thumb-sliders.max_img_size', 5000)
-        ->default('tryhackx-thumb-sliders.max_images', 10)
-        ->default('tryhackx-thumb-sliders.slider_width', 150)
-        ->default('tryhackx-thumb-sliders.autoplay_speed', 1200)
-        ->default('tryhackx-thumb-sliders.enabled', true)
+        ->default('tryhackx-thumb-sliders.image_sources', 'all')
+        ->default('tryhackx-thumb-sliders.image_domains', '')
+        ->default('tryhackx-thumb-sliders.own_thumbs', false)
+        ->default('tryhackx-thumb-sliders.tags_enabled', '[]')
+        ->default('tryhackx-thumb-sliders.tags_blurred', '[]')
+        ->default('tryhackx-thumb-sliders.poster_view', 'off')
+        ->default('tryhackx-thumb-sliders.poster_tags', '[]')
+        ->default('tryhackx-thumb-sliders.search_thumb', false)
+        ->default('tryhackx-thumb-sliders.social_preview', false)
         ->default('tryhackx-thumb-sliders.fallback_mode', 'none')
         ->default('tryhackx-thumb-sliders.fallback_image', '')
-        ->serializeToForum('thumbSlidersSliderWidth', 'tryhackx-thumb-sliders.slider_width', $clampInt(50, 400, 150))
-        ->serializeToForum('thumbSlidersAutoplaySpeed', 'tryhackx-thumb-sliders.autoplay_speed', $clampInt(500, 10000, 1200))
-        ->serializeToForum('thumbSlidersEnabled', 'tryhackx-thumb-sliders.enabled', function ($value) {
-            return (bool) $value;
-        })
-        ->serializeToForum('thumbSlidersFallbackMode', 'tryhackx-thumb-sliders.fallback_mode', function ($value) {
-            return in_array($value, ['none', 'default', 'custom'], true) ? $value : 'none';
-        })
-        ->serializeToForum('tryhackxAvatarModeDesktop', 'tryhackx-avatars.mode_desktop', $normalizeAvatarMode)
-        ->serializeToForum('tryhackxAvatarModeMobile', 'tryhackx-avatars.mode_mobile', $normalizeAvatarMode)
-        ->serializeToForum('thumbSlidersFallbackImageUrl', 'tryhackx-thumb-sliders.fallback_image', function ($value) {
-            // Must be a bare filename inside the fallback directory — the same
-            // rule the delete endpoint enforces — so a hand-edited setting can
-            // never point outside it (e.g. `../../avatars/x.png`).
-            if (!is_string($value) || !preg_match('/^[a-zA-Z0-9._-]+$/', $value) || str_contains($value, '..')) {
-                return '';
-            }
-            // Defence-in-depth: never emit a non-raster fallback URL (a legacy
-            // .svg could linger in the setting even though uploads now reject SVG).
-            $ext = strtolower(pathinfo($value, PATHINFO_EXTENSION));
-            if (!in_array($ext, ['webp', 'jpg', 'jpeg', 'png', 'gif', 'bmp', 'avif'], true)) {
-                return '';
-            }
-            try {
-                // resolve() is unavoidable here: a Settings `serializeToForum`
-                // transform is a plain closure with no DI entry point (unlike
-                // ->fields() classes), so the filesystem factory cannot be
-                // constructor-injected at this position.
-                $factory = resolve(\Illuminate\Contracts\Filesystem\Factory::class);
-                $disk = $factory->disk('flarum-assets');
-                $path = FallbackStorage::DIR . '/' . $value;
-                return $disk->exists($path) ? $disk->url($path) : '';
-            } catch (\Throwable $e) {
-                return '';
-            }
-        }),
+        ->default('tryhackx-thumb-sliders.fallback_tags', '{}')
+        ->serializeToForum('thumbSlidersEnabled', 'tryhackx-thumb-sliders.enabled', 'boolval')
+        ->serializeToForum('thumbSlidersSliderWidth', 'tryhackx-thumb-sliders.slider_width', $between(50, 400, 150))
+        ->serializeToForum('thumbSlidersPhoneWidth', 'tryhackx-thumb-sliders.phone_width', $between(40, 120, 56))
+        ->serializeToForum('thumbSlidersRatio', 'tryhackx-thumb-sliders.ratio', $oneOf(['2:3', '1:1', '16:9'], '2:3'))
+        ->serializeToForum('thumbSlidersAutoplaySpeed', 'tryhackx-thumb-sliders.autoplay_speed', $between(1000, 10000, 1200))
+        ->serializeToForum('thumbSlidersMotionDesktop', 'tryhackx-thumb-sliders.motion_desktop', $motion)
+        ->serializeToForum('thumbSlidersMotionMobile', 'tryhackx-thumb-sliders.motion_mobile', $motion)
+        ->serializeToForum('thumbSlidersMinImageSize', 'tryhackx-thumb-sliders.min_img_size', fn ($value) => is_numeric($value) ? max(0, (int) $value) : 50)
+        ->serializeToForum('thumbSlidersTags', 'tryhackx-thumb-sliders.tags_enabled', $tags)
+        ->serializeToForum('thumbSlidersBlurredTags', 'tryhackx-thumb-sliders.tags_blurred', $tags)
+        ->serializeToForum('thumbSlidersPosterView', 'tryhackx-thumb-sliders.poster_view', $oneOf(['off', 'choice', 'default'], 'off'))
+        ->serializeToForum('thumbSlidersPosterTags', 'tryhackx-thumb-sliders.poster_tags', $tags)
+        ->serializeToForum('thumbSlidersSearch', 'tryhackx-thumb-sliders.search_thumb', 'boolval')
+        ->serializeToForum('thumbSlidersFallbackMode', 'tryhackx-thumb-sliders.fallback_mode', $oneOf(['none', 'default', 'custom', 'tag'], 'none'))
+        ->serializeToForum('thumbSlidersFallbackImageUrl', 'tryhackx-thumb-sliders.fallback_image', fn () => resolve(FallbackStorage::class)->activeUrl())
+        ->serializeToForum('thumbSlidersTagImages', 'tryhackx-thumb-sliders.fallback_tags', fn () => (object) resolve(FallbackStorage::class)->tagUrls())
+        ->serializeToForum('tryhackxAvatarModeDesktop', 'tryhackx-avatars.mode_desktop', $avatars)
+        ->serializeToForum('tryhackxAvatarModeMobile', 'tryhackx-avatars.mode_mobile', $avatars),
+
+    (new Extend\Console())
+        ->command(MakeThumbsCommand::class)
+        ->schedule(MakeThumbsCommand::class, fn (Event $event) => $event->everyMinute()->withoutOverlapping(10)),
 
     (new Extend\Routes('api'))
         ->post('/thumb-sliders/uploads', 'thumb-sliders.upload', UploadFallbackImageController::class)
         ->get('/thumb-sliders/uploads', 'thumb-sliders.list', ListFallbackImagesController::class)
-        ->delete('/thumb-sliders/uploads/{filename}', 'thumb-sliders.delete', DeleteFallbackImageController::class),
+        ->delete('/thumb-sliders/uploads/{filename}', 'thumb-sliders.delete', DeleteFallbackImageController::class)
+        ->get('/thumb-sliders/dead', 'thumb-sliders.dead', ListDeadImagesController::class)
+        ->post('/thumb-sliders/dead/{post:[0-9]+}', 'thumb-sliders.check', CheckDeadImagesController::class),
 ];

@@ -33,7 +33,6 @@ class FallbackImagesTest extends TestCase
 
     protected function tearDown(): void
     {
-        // Uploads land in the shared test install's public assets dir.
         foreach (glob($this->fallbackDir() . '/*') ?: [] as $file) {
             @unlink($file);
         }
@@ -75,7 +74,6 @@ class FallbackImagesTest extends TestCase
     {
         $png = base64_decode(self::PNG);
 
-        // assertAdmin() answers guests with 403 (permission denied), like core.
         $this->assertEquals(403, $this->send($this->requestWithCsrfToken($this->uploadRequest($png, 'a.png', null)))->getStatusCode());
         $this->assertEquals(403, $this->upload($png, 'a.png', 2)->getStatusCode());
 
@@ -95,24 +93,25 @@ class FallbackImagesTest extends TestCase
 
         $this->assertEquals(201, $response->getStatusCode(), (string) $response->getBody());
         $filename = $this->json($response)['filename'];
-        $this->assertMatchesRegularExpression('/^\d+-[0-9a-f]{8}-my-poster\.png$/', $filename);
+        $this->assertMatchesRegularExpression('/^\d+-[0-9a-f]{8}-my-poster\.webp$/', $filename);
         $this->assertFileExists($this->fallbackDir() . '/' . $filename);
 
         $list = $this->json($this->send($this->request('GET', '/api/thumb-sliders/uploads', ['authenticatedAs' => 1])));
         $this->assertSame([$filename], array_column($list['data'], 'filename'));
 
-        // Select it, then check the forum payload exposes its URL.
         $settings = $this->app()->getContainer()->make(SettingsRepositoryInterface::class);
+        $settings->set('tryhackx-thumb-sliders.fallback_mode', 'custom');
         $settings->set('tryhackx-thumb-sliders.fallback_image', $filename);
+        $settings->set('tryhackx-thumb-sliders.fallback_tags', json_encode(['3' => $filename, '4' => 'other.webp']));
 
         $forum = $this->json($this->send($this->request('GET', '/api')));
         $this->assertStringEndsWith('/' . FallbackStorage::DIR . '/' . $filename, $forum['data']['attributes']['thumbSlidersFallbackImageUrl']);
 
-        // Deleting the active image also clears the selection.
         $delete = $this->send($this->request('DELETE', '/api/thumb-sliders/uploads/' . $filename, ['authenticatedAs' => 1]));
         $this->assertEquals(204, $delete->getStatusCode());
         $this->assertFileDoesNotExist($this->fallbackDir() . '/' . $filename);
         $this->assertSame('', $settings->get('tryhackx-thumb-sliders.fallback_image'));
+        $this->assertSame('{"4":"other.webp"}', $settings->get('tryhackx-thumb-sliders.fallback_tags'));
     }
 
     #[Test]
@@ -126,10 +125,6 @@ class FallbackImagesTest extends TestCase
         $disguised = $this->upload($svg, 'x.png');
         $this->assertEquals(415, $disguised->getStatusCode());
 
-        // A (translated) message is returned for the admin UI to show.
-        // flarum/testing registers extension locale files too late for the
-        // translator to resolve them, so key coverage is checked in
-        // tests/unit/LocaleTest.php instead of comparing the English text here.
         $this->assertNotEmpty($this->json($disguised)['error']);
 
         $this->assertSame([], glob($this->fallbackDir() . '/*') ?: []);
@@ -149,5 +144,33 @@ class FallbackImagesTest extends TestCase
         $missing = $this->send($this->request('DELETE', '/api/thumb-sliders/uploads/missing.png', ['authenticatedAs' => 1]));
         $this->assertEquals(404, $missing->getStatusCode());
         $this->assertNotEmpty($this->json($missing)['error']);
+    }
+
+    #[Test]
+    public function an_image_can_be_set_for_a_category(): void
+    {
+        $settings = $this->app()->getContainer()->make(SettingsRepositoryInterface::class);
+        $filename = $this->json($this->upload(base64_decode(self::PNG), 'films.png'))['filename'];
+        $settings->set('tryhackx-thumb-sliders.fallback_tags', json_encode(['7' => $filename, '8' => '../../config.php', '9' => 'gone.webp']));
+        $storage = $this->app()->getContainer()->make(FallbackStorage::class);
+
+        $this->assertSame([], $storage->tagUrls(), 'the mode "nothing" wins');
+
+        $settings->set('tryhackx-thumb-sliders.fallback_mode', 'tag');
+        $images = $this->json($this->send($this->request('GET', '/api')))['data']['attributes']['thumbSlidersTagImages'];
+        $this->assertSame([7], array_keys($images));
+        $this->assertStringEndsWith($filename, $images[7]);
+    }
+
+    #[Test]
+    public function an_image_with_too_many_pixels_is_refused(): void
+    {
+        $image = imagecreate(5000, 4000);
+        imagecolorallocate($image, 255, 255, 255);
+        imagepng($image, $path = tempnam(sys_get_temp_dir(), 'huge'));
+        $contents = file_get_contents($path);
+        unlink($path);
+
+        $this->assertEquals(413, $this->upload($contents, 'huge.png')->getStatusCode());
     }
 }

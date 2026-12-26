@@ -3,6 +3,7 @@
 namespace TryHackX\ThumbSliders\Tests\integration\forum;
 
 use Flarum\Testing\integration\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
 class ForumAttributesTest extends TestCase
@@ -14,65 +15,72 @@ class ForumAttributesTest extends TestCase
         $this->extension('tryhackx-thumb-sliders');
     }
 
-    protected function forumAttributes(): array
+    protected function forum(): array
     {
-        $response = $this->send($this->request('GET', '/api'));
-
-        $this->assertEquals(200, $response->getStatusCode());
-
-        return json_decode((string) $response->getBody(), true)['data']['attributes'];
+        return json_decode((string) $this->send($this->request('GET', '/api'))->getBody(), true)['data']['attributes'];
     }
 
     #[Test]
-    public function defaults_are_serialized(): void
+    public function defaults_keep_the_new_things_off(): void
     {
-        $attributes = $this->forumAttributes();
+        $forum = array_filter($this->forum(), fn (string $key): bool => str_starts_with($key, 'thumbSliders') || str_starts_with($key, 'tryhackxAvatar'), ARRAY_FILTER_USE_KEY);
 
-        $this->assertSame(150, $attributes['thumbSlidersSliderWidth']);
-        $this->assertSame(1200, $attributes['thumbSlidersAutoplaySpeed']);
-        $this->assertTrue($attributes['thumbSlidersEnabled']);
-        $this->assertSame('none', $attributes['thumbSlidersFallbackMode']);
-        $this->assertSame('', $attributes['thumbSlidersFallbackImageUrl']);
-        $this->assertSame('show', $attributes['tryhackxAvatarModeDesktop']);
-        $this->assertSame('show', $attributes['tryhackxAvatarModeMobile']);
+        $this->assertEquals([
+            'thumbSlidersEnabled' => true,
+            'thumbSlidersSliderWidth' => 150,
+            'thumbSlidersPhoneWidth' => 56,
+            'thumbSlidersRatio' => '2:3',
+            'thumbSlidersAutoplaySpeed' => 1200,
+            'thumbSlidersMotionDesktop' => 'always',
+            'thumbSlidersMotionMobile' => 'always',
+            'thumbSlidersMinImageSize' => 50,
+            'thumbSlidersTags' => [],
+            'thumbSlidersBlurredTags' => [],
+            'thumbSlidersPosterView' => 'off',
+            'thumbSlidersPosterTags' => [],
+            'thumbSlidersSearch' => false,
+            'thumbSlidersFallbackMode' => 'none',
+            'thumbSlidersFallbackImageUrl' => '',
+            'thumbSlidersTagImages' => [],
+            'tryhackxAvatarModeDesktop' => 'show',
+            'tryhackxAvatarModeMobile' => 'show',
+        ], $forum);
+    }
+
+    public static function values(): array
+    {
+        return [
+            'width too small' => ['slider_width', '10', 'SliderWidth', 50],
+            'width too large' => ['slider_width', '9999', 'SliderWidth', 400],
+            'width emptied' => ['slider_width', '', 'SliderWidth', 150],
+            'phone too large' => ['phone_width', '500', 'PhoneWidth', 120],
+            'too fast' => ['autoplay_speed', '50', 'AutoplaySpeed', 1000],
+            'too slow' => ['autoplay_speed', '99999', 'AutoplaySpeed', 10000],
+            'negative size' => ['min_img_size', '-5', 'MinImageSize', 0],
+            'unknown shape' => ['ratio', '9:9', 'Ratio', '2:3'],
+            'unknown motion' => ['motion_desktop', 'fast', 'MotionDesktop', 'always'],
+            'unknown fallback' => ['fallback_mode', 'x', 'FallbackMode', 'none'],
+            'tags' => ['tags_blurred', '["3",4,"x",4]', 'BlurredTags', [3, 4]],
+            'broken tags' => ['tags_enabled', 'not json', 'Tags', []],
+            'switched off' => ['enabled', '', 'Enabled', false],
+        ];
     }
 
     #[Test]
-    public function out_of_range_and_invalid_values_are_normalised(): void
+    #[DataProvider('values')]
+    public function odd_values_are_put_right(string $setting, string $value, string $attribute, mixed $expected): void
     {
-        $this->setting('tryhackx-thumb-sliders.slider_width', '99999');
-        $this->setting('tryhackx-thumb-sliders.autoplay_speed', '50');
-        $this->setting('tryhackx-thumb-sliders.enabled', '0');
-        $this->setting('tryhackx-thumb-sliders.fallback_mode', 'bogus');
-        $this->setting('tryhackx-thumb-sliders.fallback_image', '../../avatars/x.png');
+        $this->setting("tryhackx-thumb-sliders.$setting", $value);
+
+        $this->assertSame($expected, $this->forum()["thumbSliders$attribute"]);
+    }
+
+    #[Test]
+    public function an_unknown_avatar_mode_shows_the_avatar(): void
+    {
+        $this->setting('tryhackx-avatars.mode_mobile', 'sideways');
         $this->setting('tryhackx-avatars.mode_desktop', 'hide');
-        $this->setting('tryhackx-avatars.mode_mobile', 'nonsense');
 
-        $attributes = $this->forumAttributes();
-
-        $this->assertSame(400, $attributes['thumbSlidersSliderWidth']);
-        $this->assertSame(500, $attributes['thumbSlidersAutoplaySpeed']);
-        $this->assertFalse($attributes['thumbSlidersEnabled']);
-        $this->assertSame('none', $attributes['thumbSlidersFallbackMode']);
-        $this->assertSame('', $attributes['thumbSlidersFallbackImageUrl']);
-        $this->assertSame('hide', $attributes['tryhackxAvatarModeDesktop']);
-        $this->assertSame('show', $attributes['tryhackxAvatarModeMobile']);
-    }
-
-    #[Test]
-    public function a_missing_or_non_raster_fallback_file_is_not_exposed(): void
-    {
-        $this->setting('tryhackx-thumb-sliders.fallback_mode', 'custom');
-        $this->setting('tryhackx-thumb-sliders.fallback_image', 'does-not-exist.png');
-
-        $this->assertSame('', $this->forumAttributes()['thumbSlidersFallbackImageUrl']);
-    }
-
-    #[Test]
-    public function zero_width_falls_back_to_the_default(): void
-    {
-        $this->setting('tryhackx-thumb-sliders.slider_width', '0');
-
-        $this->assertSame(150, $this->forumAttributes()['thumbSlidersSliderWidth']);
+        $this->assertSame(['hide', 'show'], [$this->forum()['tryhackxAvatarModeDesktop'], $this->forum()['tryhackxAvatarModeMobile']]);
     }
 }

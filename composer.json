@@ -1,23 +1,16 @@
 {
     "name": "tryhackx/flarum-thumb-sliders",
-    "description": "Extracts images automatically from the first post to display an animated, lazy-loaded thumbnail image slider in the Flarum discussion list using a shared modular layout structure.",
+    "description": "Thumbnails of topics in the Flarum discussion list: a slider of the images from the first post, a poster view and small copies made on your own server.",
     "keywords": [
         "flarum",
         "extension",
         "thumbnails",
         "slider",
-        "carousel",
-        "images",
-        "lazy-load",
-        "avatar-control",
-        "layout-module"
+        "posters",
+        "images"
     ],
     "type": "flarum-extension",
     "license": "MIT",
-    "require": {
-        "php": "^8.3",
-        "flarum/core": "^2.0.2"
-    },
     "authors": [
         {
             "name": "TryHackX",
@@ -28,6 +21,21 @@
     "support": {
         "issues": "https://github.com/TryHackX/flarum-thumb-sliders/issues",
         "source": "https://github.com/TryHackX/flarum-thumb-sliders"
+    },
+    "funding": [
+        {
+            "type": "other",
+            "url": "https://github.com/TryHackX/flarum-thumb-sliders#support-the-project"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "flarum/core": "^2.1"
+    },
+    "require-dev": {
+        "flarum/bbcode": "^2.0",
+        "flarum/tags": "^2.0",
+        "flarum/testing": "^2.0"
     },
     "autoload": {
         "psr-4": {
@@ -56,9 +64,6 @@
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
-    "require-dev": {
-        "flarum/testing": "^2.0"
-    },
     "autoload-dev": {
         "psr-4": {
             "TryHackX\\ThumbSliders\\Tests\\": "tests/"

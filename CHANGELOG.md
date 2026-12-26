@@ -5,7 +5,38 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.3.0] - 2026-12-26
+
+Needs Flarum 2.1.
+
+### Added
+- **Poster view**: a switch above the list turns it into a grid of posters. The browser remembers the choice, and chosen tags can open as posters by themselves.
+- **Small copies on your own server**: the scheduler makes 300 × 450 WebP files of the images in the list. Rows no longer jump, foreign servers do not see your readers, and dead images disappear. The panel lists topics with dead images.
+- The author chooses the thumbnail of a topic, or turns it off.
+- Images change all the time, under the mouse or never, separately for computers and phones.
+- The width on a phone (40 to 120 px) and the shape: 2:3, 1:1 or 16:9.
+- Topics without an image can show a tile in the colour and with the icon of their tag, and every tag can have its own image.
+- Thumbnails only in chosen tags, and blurred thumbnails in chosen tags.
+- The title and the thumbnail in links shared on other sites.
+- A small image in the search window.
+- Where images may come from: anywhere, only this forum, or a list of servers.
+- German, Spanish, Russian, Vietnamese and simplified Chinese.
+
+### Changed
+- The panel has tabs and one Save button for everything, also for avatars and your own images.
+- Five images per topic by default instead of ten. A saved number stays.
+- The shortest time of one image is 1000 ms.
+- Your own images are scaled to 900 px and saved as WebP.
+- The donation window is replaced by a link to the README.
+
+### Fixed
+- Images keep the order of the post, and images hidden in spoilers or shown only to members do not get into the list.
+- The first image that works is shown at once; an image that failed is tried again after five minutes or when the connection comes back.
+- The list pauses its images under the mouse, in a hidden tab and outside the screen.
+- The search window shows normal rows instead of large sliders.
+- Badges, the unread state and long titles in rows without an avatar.
+- An image without the "Save" button no longer looks saved, and deleting a chosen image clears the choice.
+- A PHP 8.5 warning during installation.
 
 ## [2.2.1] - 2026-10-20
 

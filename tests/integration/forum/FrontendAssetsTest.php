@@ -42,7 +42,7 @@ class FrontendAssetsTest extends TestCase
         $this->assertStringContainsString('prefers-reduced-motion', $forumCss);
 
         $adminCss = $this->compiledCss('admin');
-        $this->assertStringContainsString('.ThumbSlidersFallbackManager__item', $adminCss);
-        $this->assertStringContainsString('.AvatarSettings', $adminCss);
+        $this->assertStringContainsString('.ThumbSliders-fallback-file', $adminCss);
+        $this->assertStringContainsString('.ThumbSliders-tag', $adminCss);
     }
 }

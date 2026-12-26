@@ -28,7 +28,7 @@ return [
             'always' => 'always',
         ];
 
-        $new = $map[$old] ?? null;
+        $new = $map[(string) $old] ?? null;
 
         // Nothing meaningful was stored before -> let the serializer default
         // ('show') apply; don't write anything.

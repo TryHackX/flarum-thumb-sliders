@@ -1,169 +1,113 @@
-# Thumb Sliders for Flarum
+# Thumb Sliders
 
-A Flarum extension that displays an animated thumbnail image slider on the
-left side of each discussion in the discussion list. Images are automatically
-extracted from the first post content.
+![License](https://img.shields.io/badge/license-MIT-blue.svg) [![Latest Stable Version](https://img.shields.io/packagist/v/tryhackx/flarum-thumb-sliders.svg)](https://packagist.org/packages/tryhackx/flarum-thumb-sliders)
 
-> **Latest (2.1.7):** audit release — thumbnails of a moderator-hidden or
-> still-private opening post are no longer exposed to users who cannot see that
-> post, `thumbImages` no longer triggers an N+1 when discussions are included in
-> other payloads, the min/max image-dimension settings now apply to every
-> image that declares its size, broken slides are skipped, and the slider honours
-> *reduce motion*. See the [CHANGELOG](CHANGELOG.md) for details.
->
-> The avatar control is a **shared, per-device** section (Desktop / Mobile) —
-> *Show* / *Replace with thumbnail when the topic has an image* / *Always
-> replace* / **Hide avatar** — kept in sync with `flarum-topic-rating`. Built on
-> the shared **restructured layout module** (mirrored with
-> `flarum-topic-rating`): a clean flex/grid row
-> `[thumb] [avatar] [title + info] [meta]` whose meta column adapts to whatever
-> extensions are active (tags, rating, FoF discussion-views, replies).
+A [Flarum](https://flarum.org) extension that shows **the images of the first post next to every topic** in the discussion list: a small slider in the list, or a whole wall of posters.
 
-> **Note:** This extension supports **Flarum 2.x** only. The old **1.x** line
-> (Flarum 1.8) has been discontinued and is no longer published.
+![The discussion list with thumbnails](assets/list.webp)
 
-## Features
+## Support the project
 
-- **Automatic image extraction** — Detects images from the first post via
-  fast XML parsing of the s9e/TextFormatter format, with HTML rendering
-  fallback. Supports standard `<IMG>` tags and `fof/upload` `<UPL>` tags.
-- **Smooth fade + scale animation** — Slick-style carousel with fade
-  transitions and a subtle zoom (`scale(1.2)` → `scale(1)`), pure CSS.
-- **Lazy loading with IntersectionObserver** — Slider loads its first
-  image only when it enters the viewport; subsequent slides are
-  pre-loaded in the background for seamless playback. A thumbnail is only
-  shown once an image has actually loaded; broken images are skipped (the next
-  working one takes over, or the fallback is shown).
-- **Respects “reduce motion”** — with the OS-level *reduce motion* preference
-  the slider shows its first image statically (no autoplay, zoom or fade).
-- **Configurable fallback** — When the first post has no usable image you
-  can show nothing, a built-in placeholder, or your own uploaded image.
-- **Shared avatar control** *(per device; synced with `flarum-topic-rating`)* —
-  a Desktop/Mobile section to *Show* the author avatar, *Replace* it with the
-  thumbnail (when an image is present, or always), or **Hide** it entirely for
-  a lighter list. The same section appears in the Topic Rating admin and the
-  two stay in sync. *Replace* modes need a thumbnail (real image or fallback)
-  so the row is never left empty; **Hide** works regardless.
-- **Shared layout module** — Drops a clean flex/grid layout for
-  `DiscussionListItem` and a right-side meta column that hosts tags,
-  rating, FoF views and replies. Mirrored with `flarum-topic-rating` so
-  installing either gives you the same layout; foreign tags / FoF views
-  are extracted from their ItemList contributions and re-placed by key.
-- **Mobile-friendly** — Smaller thumb (56px), tighter paddings, no more
-  pixel-perfect `top:` / `right:` offsets to break when extensions move.
-- **Dark mode support** — Adapts background and shadow.
-- **Image filtering** — Configurable minimum / maximum dimension filters
-  (applied to images whose size is declared, e.g. `[img width=… height=…]`);
-  emojis, avatars, favicons and SVGs are excluded automatically.
-- **Respects post visibility** — images from an opening post that a moderator
-  has hidden (or that is still awaiting approval) are only used for users who
-  can see that post.
-- **Admin panel settings** — Full control over slider behaviour without
-  touching code.
+Thumb Sliders is free and open source under the MIT license, written and maintained in spare time. If it is useful to you, please consider a donation. Any amount helps. Thank you!
+
+<table>
+  <thead>
+    <tr><th>Currency</th><th>Network</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><b>Monero</b> (XMR)</td><td>Monero</td></tr>
+    <tr><td colspan="2"><code>45hvee4Jv7qeAm6SrBzXb9YVjb8DkHtFtFh7qkDMxS9zYX3NRi1dV27MtSdVC5X8T1YVoiG8XFiJkh4p9UncqWGxHi4tiwk</code></td></tr>
+    <tr><td><b>Bitcoin</b> (BTC)</td><td>Bitcoin (on-chain)</td></tr>
+    <tr><td colspan="2"><code>bc1qncavcek4kknpvykedxas8kxash9kdng990qed2</code></td></tr>
+    <tr><td><b>Ethereum</b> (ETH)</td><td>Ethereum (mainnet)</td></tr>
+    <tr><td colspan="2"><code>0xa3d38d5Cf202598dd782C611e9F43f342C967cF5</code></td></tr>
+  </tbody>
+</table>
+
+Send each coin only over the network named beside it; a transfer made over a different network may
+never arrive. The same addresses are on the home page of
+[tracker.tryhackx.org](https://tracker.tryhackx.org/), so each one can be checked against a second
+source before you send.
+
+## What it does
+
+**In the list**
+- Finds images added with BBCode, Markdown and [FoF Upload](https://github.com/FriendsOfFlarum/upload), in the order of the post. Images inside spoilers and content hidden from guests, emoji, avatars, icons and SVG files are left out.
+- Images change all the time, only under the mouse, or never, separately for computers and phones. People who ask their system for less motion, or save data, always see a still image.
+- The width on a computer and on a phone, and the shape: 2:3, 1:1 or 16:9.
+- A topic without an image can show nothing, a tile in the colour and with the icon of its tag, a built-in picture or your own image, also a different one for every tag.
+- Thumbnails can be limited to chosen tags, or blurred in them until the mouse is over the topic.
+
+**Poster view**
+- A switch above the list turns it into a grid of posters with the title, rating and replies. The browser remembers the choice, and chosen tags can open as posters by themselves.
+
+![Poster view](assets/posters.webp)
+
+**Small copies on your own server** (off by default)
+- Within a minute after a topic is posted or edited, the scheduler makes 300 × 450 WebP files, about 20 KB each. The list then loads only these: it is light, rows do not jump, and foreign servers do not see who reads the forum.
+- An image that failed three times on different days is dead and no longer shown. The panel lists the topics with dead images and can check them again.
+- A copy is deleted when no topic shows the image any more.
+
+**Elsewhere**
+- The author of a topic, and everyone who may rename it, can choose its thumbnail or turn it off.
+- Links pasted on Discord, Facebook and similar sites can show the title and the thumbnail. Skipped when FoF SEO is on.
+- A small image next to every topic in the search window.
+
+## Requirements
+
+- Flarum `^2.1`, PHP `^8.3`
+- Small copies need the [Flarum scheduler](https://docs.flarum.org/console#schedulerun).
+
+## Installation and updates
+
+```sh
+composer require tryhackx/flarum-thumb-sliders     # update: composer update tryhackx/flarum-thumb-sliders
+php flarum migrate
+php flarum cache:clear
+```
+
+Then turn the extension on in the administration panel.
 
 ## Settings
 
+![The administration panel](assets/panel.webp)
+
 | Setting | Default | What it does |
-| --- | --- | --- |
-| **Enable Thumb Sliders** | On | Master switch. |
-| **Slider width** | 150 px | Width of the slider (50–400; out-of-range values are clamped). Height follows 2:3 poster ratio. |
-| **Autoplay speed** | 1200 ms | Time between slide transitions (500–10000; out-of-range values are clamped). |
-| **Max images per discussion** | 10 | Up to 20. |
-| **Min image dimension** | 50 px | Skip images whose declared width or height is smaller than this. |
-| **Max image dimension** | 5000 px | Skip images whose declared width or height is larger than this. |
-| **Fallback when no image is available** | No thumbnail | One of: no thumbnail / built-in placeholder / custom uploaded image. |
-| **Avatars — Desktop** / **Mobile** ¹ | Show avatar | Per device: *Show* / *Replace with thumbnail when the topic has an image* / *Always replace* / *Hide avatar*. |
+|---|---|---|
+| Show thumbnails | On | Turns off only the thumbnails. The layout of the row and the avatar settings stay. |
+| Width on a computer / on a phone | 150 / 56 px | 50 to 400 and 40 to 120. |
+| Shape | 2:3 | Images are cropped to it. |
+| Images per topic | 5 | 1 to 20. |
+| Time of one image | 1200 ms | 1000 to 10000. |
+| Changing images, computer / phone | All the time | Or under the mouse, or never. |
+| Posters instead of the list | Off | A switch above the list, with the list or the posters first. |
+| Show only in / blur in | – | Tags. |
+| Where images may come from | Anywhere | Or only this forum, or this forum and the servers you list. |
+| Skip smaller / larger than | 50 / 5000 px | Checked when the post gives the size; the smaller limit also when the image loads. |
+| Make small copies | Off | See above. |
+| Image in the search window / in shared links | Off | |
+| Topics without images | Nothing | Or a tile, a built-in picture, your own image. |
+| Avatars, computer / phone | Show | Hide the author's avatar when there is an image, when there is any thumbnail, or always. Shared with [Topic Rating](https://github.com/TryHackX/flarum-topic-rating). |
 
-¹ **Shared** setting — the same Desktop/Mobile avatar section appears in the `flarum-topic-rating` admin, and changing it in either extension updates the other. The *Replace* modes only take effect when a thumbnail is shown; *Hide* applies regardless. Upgrading from ≤2.0.x migrates your old *Replace avatar with thumbnail* choice automatically.
+## The command
 
-## Screenshots
+`php flarum thumb-sliders:make` runs every minute through the scheduler. By hand it can also take `--all` (look at every topic again and try the dead images once more) and `--clear` (delete every small copy).
 
-![Mobile view of the discussion list across multiple TryHackX layout combinations](assets/ALL_MOBILE.png)
+## Works with
 
-*Mobile view — discussion list rendered with different combinations of TryHackX extensions (thumbnails + ratings + views, thumbnails + views, thumbnails only, ratings only, views only, vanilla Flarum).*
+[Topic Rating](https://github.com/TryHackX/flarum-topic-rating), [Magnet Link](https://github.com/TryHackX/flarum-magnet-link), [FoF Discussion Views](https://github.com/FriendsOfFlarum/discussion-views) and `flarum/tags`: ratings, views and tags stand in one column at the end of the row.
 
-![Thumb Sliders admin settings — slider geometry, image limits, fallback and avatar replacement](assets/Thumb_Sliders.png)
-
-*Thumb Sliders admin panel — master switch, slider width / autoplay speed, max images per discussion, min / max image dimensions, fallback when no image is available, avatar-replacement mode and the fallback image library.*
-
-![Desktop discussion list with the full TryHackX stack — thumbnail sliders, star ratings and the magnet button](assets/ALL_VIA_MAGNETS.png)
-
-*Desktop discussion list with the full TryHackX stack — the thumbnail slider sits on the left, star ratings on the right, with the magnet button next to each topic title.*
-
-![Desktop discussion list — magnet tooltip mid-load on a topic](assets/ALL_VIA_MAGNETS_v2.png)
-
-*Desktop discussion list — hover state showing the magnet tooltip loading inline; the shared layout module keeps the thumb / avatar / title / meta columns from overlapping.*
-
-## Support Development
-
-If you find this extension useful, consider supporting its development:
-
-- **Monero (XMR):** `45hvee4Jv7qeAm6SrBzXb9YVjb8DkHtFtFh7qkDMxS9zYX3NRi1dV27MtSdVC5X8T1YVoiG8XFiJkh4p9UncqWGxHi4tiwk`
-- **Bitcoin (BTC):** `bc1qncavcek4kknpvykedxas8kxash9kdng990qed2`
-- **Ethereum (ETH):** `0xa3d38d5Cf202598dd782C611e9F43f342C967cF5`
-
-You can also find the donation option in the extension's admin settings panel.
-
-## Compatibility
-
-| Flarum version | Extension version | Branch |
-| --- | --- | --- |
-| `^2.0` | `2.x` | [`main`](https://github.com/TryHackX/flarum-thumb-sliders/tree/main) |
-
-### Plays well with
-
-- [**tryhackx/flarum-topic-rating**](https://github.com/TryHackX/flarum-topic-rating) — Star rating slots into the right meta column.
-- [**tryhackx/flarum-magnet-link**](https://github.com/TryHackX/flarum-magnet-link) — Magnet tooltip integrates without overlapping.
-- [**fof/discussion-views**](https://github.com/FriendsOfFlarum/discussion-views) — View counter sits between rating and replies in the meta column.
-- `flarum/tags` — Tag labels (including floating-tags) are relocated to the top of the meta column.
-
-## Installation
-
-```bash
-composer require tryhackx/flarum-thumb-sliders
-php flarum cache:clear
-```
-
-## Updating
-
-```bash
-composer update tryhackx/flarum-thumb-sliders
-php flarum cache:clear
-```
-
-## Configuration
-
-1. Navigate to the **Administration** panel.
-2. Find **Thumb Sliders** and enable it.
-3. Click the extension to configure slider width, autoplay speed, image
-   limits, dimension filters, fallback image, and the avatar replacement
-   mode.
-
-## How the layout module works
-
-The shared module overrides `DiscussionListItem.contentView()`. Inside,
-it still calls `this.contentItems()`, `this.infoItems()` and
-`this.statsItems()`, so any extension's contributions still flow in — it
-just pulls known keys out (`thumbSlider`, `rating`, `discussion-views`,
-`tags`) and lays them out in a clean structure. The override installs
-idempotently (a single global guard) regardless of whether *Thumb
-Sliders* or *Topic Rating* loads first, so the two never compete.
+![On a phone](assets/phone.webp)
 
 ## Development
 
-```bash
-cd js && npm install && npm run build   # rebuild js/dist after changing js/src
-composer install
-composer test:setup                     # once: creates the SQLite test install
-composer test                           # unit + integration tests
+```sh
+composer install && composer test:setup && composer test     # SQLite by default
+cd js && npm ci && npm test && npm run build
 ```
 
-## Links
-
-- [GitHub](https://github.com/TryHackX/flarum-thumb-sliders)
-- [Packagist](https://packagist.org/packages/tryhackx/flarum-thumb-sliders)
-- [Report Issues](https://github.com/TryHackX/flarum-thumb-sliders/issues)
+`js/src/forum/discussionListLayout.js`, `js/src/admin/avatars.js`, `less/discussion-list.less` and `locale/shared` are the same in Topic Rating; `shared.lock` keeps their checksums.
 
 ## License
 
-MIT License. See [LICENSE](LICENSE) for details.
+[MIT](LICENSE)

@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.3] - 2026-12-28
+
+### Fixed
+- Poster view: the empty space between the title and the rating is smaller. It is now the same as between a title and its details in the ordinary list.
+- Poster view: the views and the replies have icons and numbers of one size. Until now the replies were bigger.
+- In the list of topics, the icon of the views stands level with its number, and the lines with the rating, the views and the replies are the same distance apart. The same holds for the replies of topics with something new to read.
+
+### Changed
+- README: new pictures of the list, of the poster view and of a phone.
+
 ## [2.4.2] - 2026-12-28
 
 ### Fixed

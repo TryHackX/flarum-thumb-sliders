@@ -208,13 +208,14 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 3px;
   height: 100%;
   padding: 0;
   background: none;
 
   &-image {
     display: block;
+    margin-bottom: 5px;
 
     .ThumbSlider {
       width: 100%;
@@ -259,37 +260,46 @@
   &-meta {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 12px;
+    align-items: baseline;
+    gap: 4px 12px;
     margin-top: auto;
     color: var(--muted-color);
     font-size: 12px;
+    line-height: 16px;
 
     > .StarRating:not(.StarRating--compact) {
       flex: 0 0 100%;
       flex-direction: row;
+      align-items: baseline;
       gap: 6px;
     }
   }
 
   &-stats {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: 12px;
-    min-height: 22px;
     white-space: nowrap;
 
-    > * {
+    > *,
+    .DiscussionListItem-count {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
       margin: 0;
       padding: 0;
+      background: none;
+      font-size: inherit;
+      line-height: inherit;
+    }
+
+    .icon {
+      margin: 0;
     }
   }
 
   @media @phone {
     &-stats .DiscussionListItem-count {
-      gap: 6px;
-      padding: 0;
-      background: none;
       color: inherit;
 
       .icon:not(._checkmark) {

@@ -77,8 +77,10 @@ function card(item) {
       </Link>
       <div className="PosterCard-meta">
         {take(infoItems, 'rating')}
-        {take(infoItems, 'discussion-views')}
-        {item.statsItems().toArray()}
+        <div className="PosterCard-stats">
+          {take(infoItems, 'discussion-views')}
+          {item.statsItems().toArray()}
+        </div>
       </div>
       {contentItems.toArray()}
     </div>

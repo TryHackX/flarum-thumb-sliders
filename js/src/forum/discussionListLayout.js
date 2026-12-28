@@ -6,7 +6,7 @@ import listItems from 'flarum/common/helpers/listItems';
 import highlight from 'flarum/common/helpers/highlight';
 import classList from 'flarum/common/utils/classList';
 
-const LAYOUT_VERSION = 7;
+const LAYOUT_VERSION = 8;
 const PHONE_QUERY = '(max-width: 767.98px)';
 const PLACED = ['author', 'main', 'stats', 'thumbSlider'];
 
@@ -34,6 +34,7 @@ export default function installDiscussionListLayout() {
   });
 
   override(DiscussionListItem.prototype, 'contentView', function (original) {
+    const isPhone = (this._tryhackxLastPhone = phone());
     const card = registry.card && registry.card(this);
 
     if (card) return card;
@@ -45,9 +46,6 @@ export default function installDiscussionListLayout() {
 
       return row;
     }
-
-    const isPhone = phone();
-    this._tryhackxLastPhone = isPhone;
 
     const jumpTo = this.getJumpTo();
     const contentItems = this.contentItems();

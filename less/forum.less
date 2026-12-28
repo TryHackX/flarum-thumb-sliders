@@ -260,14 +260,45 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 12px;
+    gap: 6px 12px;
     margin-top: auto;
     color: var(--muted-color);
     font-size: 12px;
 
+    > .StarRating:not(.StarRating--compact) {
+      flex: 0 0 100%;
+      flex-direction: row;
+      gap: 6px;
+    }
+  }
+
+  &-stats {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 22px;
+    white-space: nowrap;
+
     > * {
       margin: 0;
       padding: 0;
+    }
+  }
+
+  @media @phone {
+    &-stats .DiscussionListItem-count {
+      gap: 6px;
+      padding: 0;
+      background: none;
+      color: inherit;
+
+      .icon:not(._checkmark) {
+        display: inline-block;
+      }
+    }
+
+    &.unread &-stats .DiscussionListItem-count {
+      color: var(--heading-color);
     }
   }
 }

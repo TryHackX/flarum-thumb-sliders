@@ -50,7 +50,10 @@
                 "name": "fas fa-images",
                 "color": "#ffffff",
                 "backgroundColor": "#e74c3c"
-            }
+            },
+            "optional-dependencies": [
+                "fof/upload"
+            ]
         },
         "flarum-cli": {
             "modules": {

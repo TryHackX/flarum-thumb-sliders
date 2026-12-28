@@ -53,7 +53,7 @@
 
   > .DiscussionListItem-meta {
     flex: 0 0 auto;
-    max-width: 18%;
+    max-width: ~'max(18%, 130px)';
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -186,6 +186,19 @@
 
   .DiscussionListItem-content--restructured > .DiscussionListItem-meta {
     margin-inline-end: 28px;
+  }
+
+  .DeckColumn .DiscussionListItem-content--restructured {
+    .ThumbSlider {
+      width: 56px !important;
+    }
+    .DiscussionListItem-title,
+    > .DiscussionListItem-meta {
+      margin-inline-end: 0;
+    }
+    > .DiscussionListItem-main {
+      min-width: 110px;
+    }
   }
 
   .DiscussionListPane .DiscussionListItem:has(> .DiscussionListItem-content--restructured) {

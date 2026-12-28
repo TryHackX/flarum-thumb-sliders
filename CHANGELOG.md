@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.2] - 2026-12-28
+
+### Fixed
+- Poster view: when the window changes its width, the rating switches between five stars and one star at once. Before, the posters kept the old look until the page was loaded again.
+- Poster view: the rating, the views and the replies stand in the same place on every poster, also under a topic that nobody has rated yet.
+
+### Changed
+- Poster view: under the title comes the rating, and below it the views and the replies share one line. On a phone there is one star, in the same line, and the number of replies has its icon.
+- In narrow columns, such as those of the Deck extension, the picture is smaller, so the stars no longer lie on the text.
+- `composer.json` names FoF Upload as an extension that this one works together with. It stays optional.
+- The tools that build the scripts are up to date. None of them is a part of what your forum loads.
+- README: a new picture of the poster view.
+
 ## [2.4.1] - 2026-12-26
 
 ### Changed

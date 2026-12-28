@@ -39,7 +39,7 @@ source before you send.
 - Thumbnails can be limited to chosen tags, or blurred in them until the mouse is over the topic.
 
 **Poster view**
-- A switch above the list turns it into a grid of posters with the title, rating and replies. The browser remembers the choice, and chosen tags can open as posters by themselves.
+- A switch above the list turns it into a grid of posters with the title, the rating, and the views and replies below it. The browser remembers the choice, and chosen tags can open as posters by themselves.
 
 ![Poster view](assets/posters.webp)
 
